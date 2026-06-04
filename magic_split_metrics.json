@@ -1,0 +1,1 @@
+{"baseline_f1": 0.8441114075811216, "best_f1": 0.8443991155206344, "rule": "If LLM says 'negative' AND Trans_Conf < 0.50 -> LLM"}

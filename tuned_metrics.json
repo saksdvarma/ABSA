@@ -1,0 +1,9 @@
+{
+  "baseline_f1": 0.84411,
+  "optimized_f1": 0.84411,
+  "optimal_thresholds": {
+    "negative": 1.0,
+    "neutral": 1.0,
+    "positive": 1.0
+  }
+}

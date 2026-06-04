@@ -1,0 +1,12 @@
+{
+  "accuracy": 0.6732,
+  "weighted_precision": 0.7502,
+  "weighted_recall": 0.6732,
+  "weighted_f1": 0.6986,
+  "train_rows": 248425,
+  "test_rows": 126555,
+  "vectorization_seconds": 22.91,
+  "training_seconds": 19.57,
+  "max_features": 20000,
+  "max_iter": 1000
+}

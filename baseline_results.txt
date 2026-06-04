@@ -1,0 +1,14 @@
+--- Baseline Model Metrics (M-ABSA 2025) ---
+Accuracy: 0.6732
+Weighted F1: 0.6986
+
+Classification Report:
+              precision    recall  f1-score   support
+
+    negative     0.4363    0.6279    0.5149     25104
+     neutral     0.2807    0.4641    0.3498     11537
+    positive     0.8981    0.7127    0.7947     89914
+
+    accuracy                         0.6732    126555
+   macro avg     0.5384    0.6016    0.5531    126555
+weighted avg     0.7502    0.6732    0.6986    126555

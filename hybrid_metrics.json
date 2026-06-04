@@ -1,0 +1,11 @@
+{
+  "hybrid_accuracy": 0.8113,
+  "hybrid_f1": 0.8015,
+  "transformer_accuracy": 0.8553,
+  "transformer_f1": 0.8441,
+  "llm_accuracy": 0.572,
+  "llm_f1": 0.6133,
+  "sample_size": 10880,
+  "threshold_used": 0.85,
+  "llm_routing_percentage": 25.4
+}

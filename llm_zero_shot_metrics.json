@@ -1,0 +1,9 @@
+{
+  "model_name": "google/flan-t5-small",
+  "rows_evaluated": 126555,
+  "accuracy": 0.645,
+  "weighted_precision": 0.6176,
+  "weighted_recall": 0.645,
+  "weighted_f1": 0.6258,
+  "invalid_generations": 0
+}

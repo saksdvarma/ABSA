@@ -1,0 +1,318 @@
+1 
+Abstract 1 
+Sentiment analysis in natural language 2 
+processing often encounters challenges 3 
+due to data scarcity, class imbalance, 4 
+and semantic intricacies. In this NLP 5 
+course, we learned multiple NLP 6 
+models that can do sentiment analysis 7 
+tasks. In this paper, we are using 8 
+counterfactual data augmentation with 9 
+reinforced structure to do sentiment an-10 
+alysis on movie reviews using IMDB 11 
+dataset. This approach has three charac-12 
+teristics: 1) the generator automatically 13 
+generates massive and diverse anton -14 
+ymous sentences; 2) the discriminator 15 
+contains an original-side sentiment pre-16 
+dictor and an antonymous- side sent-17 
+iment predictor, which jointly evaluate 18 
+the quality of the generated sample and 19 
+help the generator iteratively generate 20 
+higher-quality antonymous samples; 3) 21 
+the discriminator is directly used as the 22 
+final sentiment classifier without the 23 
+need to build an extra one.   24 
+1 Introduction 25 
+Deep neural models have recently made rem-26 
+arkable advances on sentiment analysis (Devlin et 27 
+al.,2018; Liu et al., 2019; Yang et al., 2019; Xie et 28 
+al., 2020). However, their implementation in 29 
+practical applications still encounters significant 30 
+challenges. Of particular concern, these models 31 
+tend to learn intended behavior that is often 32 
+associated with spurious patterns (artifacts) (Jo and 33 
+Bengio, 2017; Slack et al., 2020a). As an example, 34 
+in the sentence “Nolan’s films always shock 35 
+people, thanks to his superb directing skills”, the 36 
+most influential word for the prediction of a 37 
+positive sentiment should be “superb” instead of 38 
+“Nolan” or “film”. The issue of spurious patterns 39 
+also partially affects the out -of domain (OOD) 40 
+generalization of the models trained on 41 
+independent, identical distribution (IID) data, 42 
+leading to performance decay under distribution 43 
+shift (Quionero-Candela et al., 2009; Sugiyama 44 
+and Kawanabe, 2012; Ovadia et al., 2019). 45 
+Researchers have recently found that such 46 
+concerns about model performance decay and 47 
+social bias in NLP come about out -of-domain 48 
+because of a sensitivity to semantically spurious 49 
+signals (Gardner et al., 2020), and recent studies 50 
+have uncovered a problematic tendency for gender 51 
+bias in sentiment analysis (Zmigrod et al., 2019; 52 
+Maudslay et al., 2019; Lu et al., 2020). To this end, 53 
+one of the possible solutions is data augmentation 54 
+with counterfactual examples (Kaushik et al., 55 
+2020) to ensure that models learn real causal 56 
+associations between the input text and labels. For 57 
+example, a sentiment-flipped counterfactual of last 58 
+example could be “Nolan’s movies always bore 59 
+people, thanks to his poor directorial skills.”. When 60 
+added to the original set of training data, such kinds 61 
+of counterfactually augmented data (CAD) have 62 
+shown their benefits on learning real causal 63 
+associations and improving the model robustness 64 
+in recent studies (Kaushik et al., 2020, 2021; Wang 65 
+and Culotta, 2021). Unlike gradient-based 66 
+adversarial examples (Wang and Wan, 2019; 67 
+Zhang et al., 2019; Zang et al., 2020), which cannot 68 
+provide a clear boundary between positive and 69 
+negative instances to humans, counterfactuals 70 
+could provide “human-like” logic to show a 71 
+modification to the. input that makes a difference 72 
+to the output classification (Byrne, 2019). 73 
+Recent attempts for generating counterfactual 74 
+examples (also known as minimal pairs) rely on 75 
+human-in-the-loop systems. Kaushik et al. (2020) 76 
+proposed a human-in-the-loop method to generate 77 
+CAD by employing human annotators to generate 78 
+sentiment-flipped reviews. The human labeler is 79 
+asked to make minimal and faithful edits to 80 
+Counterfactual Data Augmentation for Dual Sentiment on IMDB 
+
+2 
+produce counterfactual reviews. Similarly, 81 
+Srivastava et al. (2020) presented a framework to 82 
+leverage strong prior (human) knowledge to 83 
+understand the possible distribution shifts for a 84 
+specific machine learning task; they use human 85 
+commonsense reasoning as a source of information 86 
+to build a more robust model against spurious 87 
+patterns. 88 
+However, these methods still have three short- 89 
+comings: 1) They either relied on human efforts or 90 
+resorted to rules for antonymous sample 91 
+construction which is labor-intensive and time- 92 
+costing. The diversity of generated samples is also 93 
+limited; 2) They regarded antonymous sample 94 
+generation and sentiment classification as two 95 
+separate tasks, and pipeline them; 3) They mostly 96 
+merged the generated antonymous samples into the 97 
+original training set and ignored the one-to-one 98 
+correspondence between the antonymous and 99 
+original samples. 100 
+In this paper, we are using reinforcement learning 101 
+framework named Reinforced Counterfactual Data 102 
+Augmentation for joint counterfactual data 103 
+augmentation and dual sentiment classification 104 
+with IMDB dataset. The counterfactual sentence 105 
+generation and the dual sentiment classification 106 
+modules are regarded as a generator and a 107 
+discriminator and integrated in a reinforcement 108 
+learning framework. First, the generator uses one-109 
+to- many antonym and synonym lists obtained 110 
+from WordNet to generate massive antonymous 111 
+candidates based on multi -label learning, and 112 
+automatically select the best antonymous sentence 113 
+based on reinforcement learning. Second, the 114 
+discriminator contains an original side sentiment 115 
+predictor and an antonymous side sentiment 116 
+predictor, which regards the original and 117 
+antonymous samples as pairs to perform dual 118 
+sentiment classification. The action reward in 119 
+reinforcement learning is also computed based on 120 
+both original and antonymous sides. Finally, the 121 
+discriminator can be directly used as the final 122 
+sentiment classifier for the testing examples. 123 
+2 Approach 124 
+This framework contains two main modules: 1) 125 
+Antonymous sentence generator. Given an original 126 
+sentence, the generator replaces each word in the 127 
+original sentence with one of its antonyms or 128 
+synonyms from WordNet to generate several 129 
+antonymous sentences as candidates; 2) Dual 130 
+discriminator. It contains an original side sentiment 131 
+predictor and an antonymous side sentiment 132 
+predictor, which regards the original and 133 
+antonymous samples as pairs to perform dual 134 
+sentiment prediction. As in Figure 1. The left part 135 
+is the generator, which acts as an agent in 136 
+reinforcement learning, and the right side is the 137 
+discriminator containing two sentiment predictors, 138 
+which acts as the environment in reinforcement 139 
+learning and serves as the ﬁnal sentiment classiﬁer 140 
+at the test stage. The dashed line indicates that there 141 
+is no back propagation during training. 142 
+First, the generator uses one-to-many antonym 143 
+and synonym lists obtained from WordNet to 144 
+generate massive antonymous candidates based on 145 
+multi-label learning, and automatically select the 146 
+best antonymous sentence based on reinforcement 147 
+learning. We defined three word-substitution rules: 148 
+no replacement, replacing with an antonym or 149 
+replacing with a synonym. Given an input 150 
+sentence, we ﬁrst utilize WordNet to obtain the 151 
+antonyms of the adjectives, adverbs, and verbs, and 152 
+replace these words with their antonyms; Second, 153 
+for nouns and these three types of words with no 154 
+antonyms, we replace them with their synonyms in 155 
+WordNet; Lastly, for other words such as stop 156 
+words, we retain them to avoid irrelevant 157 
+information. For example, given a sentence “a 158 
+good and funny story”, “good” and “funny” are 159 
+replaced with their antonyms (e.g., “bad” and 160 
+“dull”), and “story” is replaced with its synonym 161 
+(e.g., “tale”), and other words are kept. We 162 
+therefore obtain an antonymous sentence “a bad 163 
+and dull tale”. 164 
+Second, the discriminator contains an original-165 
+side sentiment predictor and an antonymous-side 166 
+sentiment predictor, which regards the original and 167 
+antonymous samples as pairs to perform dual 168 
+sentiment classiﬁcation. Based on the original and 169 
+the antonymous samples, we construct a dual 170 
+discriminator, which contains a pair of predictors: 171 
+an original -side sentiment predictor 𝑐𝑜𝑟𝑖 and an 172 
+Figure 1: The overall architecture of the joint 
+counterfactual data generation and dual sentiment 
+classification framework 
+
+
+3 
+antonymous-side sentiment predictor 𝐶𝑎𝑛𝑡. Cori is 173 
+trained based on the original training set D ori, 174 
+whose parameters are fixed during reinforcement 175 
+learning C𝑎𝑛𝑡 is trained based on the antonymous 176 
+training set D 𝑎𝑛𝑡, whose parameters are 177 
+incrementally learned and dynamically updated 178 
+based on the antonymous training set generated in 179 
+each epoch given the antonymous sentence, the 180 
+probability for dual sentiment predictions are 181 
+𝑝ori (𝑠 ∣ 𝑥̅) = softmax 𝑊ori ℎori + 𝑏ori  182 
+𝑝ant (𝑠 ∣ 𝑥̅) = softmax 𝑊 ℎ + 𝑏ant  183 
+The action reward in reinforcement learning is also 184 
+computed based on both original and antonymous 185 
+sides. Finally, the discriminator can be directly 186 
+used as the ﬁnal sentiment classiﬁer for the testing 187 
+examples. 188 
+189 
+3 Experiments 190 
+Datasets. IMDB dataset has 50K movie reviews 191 
+for natural language processing or Text analytics. 192 
+This is a dataset for binary sentiment classify-193 
+cation containing substantially more data than pr-194 
+evious benchmark datasets. It consists of a set of 195 
+25,000 highly polar movie reviews for training 196 
+and 25,000 for testing. The task is to correctly 197 
+predict the "sentiment" given any "review" or tex-198 
+tual column. 199 
+Method Accuracy Method Accuracy 
+𝐵𝑒𝑟𝑡 93.16 𝐵𝑒𝑟𝑡 95.49 
++ RCDA 93.57 + RCDA 95.68 
+200 
+Main Results. Table 1 displays the outcomes of 201 
+the suggested method and other compared 202 
+systems. It is clear that the RCDA method 203 
+surpasses all other systems in performance when 204 
+employing BERT-base and BERT -large as text 205 
+encoders. 206 
+Alleviating Spurious Association. To test if our 207 
+created antonymous samples mitigate the issue of 208 
+spurious associations, we train a logistic 209 
+regression model using word frequency as a 210 
+feature on the IMDB dataset. We then analyze 211 
+how the coefficients of neutral words change 212 
+before and after the addition of antonymous 213 
+samples to the training set. For instance, the word 214 
+"English" has a higher frequency in positive 215 
+reviews than in negative ones, leading to a 216 
+positive coefficient (0.6812) in the initial 217 
+classifier. However, after adding antonymous 218 
+samples, this coefficient decreases from 0.6812 to 219 
+0.2593. This pattern is also seen with other neutral 220 
+terms like “book”, “movie”, "Chinese", etc., as 221 
+indicated in Table 2. This suggests that 222 
+introducing antonymous samples helps reduce the 223 
+unwarranted link between neutral words and their 224 
+class labels. 225 
+Word Original 
+Coefficient 
+New 
+Coefficient 
+book 0.3659 0.0647 
+English 0.6812 0.2593 
+Chinese 0.6455 0.1386 
+movie -0.2693 -0.0265 
+Diversity of the Generated Antonymous 226 
+Samples. We also assess the variety of 227 
+antonymous samples produced by various 228 
+methods using the 'distinct-2' evaluation metric. 229 
+Table 3 shows that the antonymous samples 230 
+created by our RCDA approach exhibit greater 231 
+diversity compared to those from AGC and DSA. 232 
+This difference arises because AGC and DSA rely 233 
+on fixed rules for generating antonymous 234 
+sentences. Consequently, this demonstrates that 235 
+Table 1 Main Results over IMDB Dataset 
+Table 2 The coefficients of words before and after 
+generating antonymous samples 
+
+4 
+our method is capable of generating antonymous 236 
+samples with more diversity than earlier 237 
+techniques. 238 
+IMDB 
+DSA 0.538 
+AGC 0.529 
+RCDA 0.576 
+4 Conclusion 239 
+In this paper, we used an end-to-end reinforcement 240 
+learning framework named Reinforced 241 
+Counterfactual Data Augmentation for joint 242 
+counterfactual data augmentation and dual 243 
+sentiment classification of IMDB dataset. 244 
+References 245 
+Hao Chen, Rui Xia, Jianfei Yu. 2020. Reinforced	 246 
+Counterfactual Data Augmentation for Dual 247 
+Sentiment Classification 248 
+Danilo Croce, Giuseppe Castellucci, and Roberto 249 
+Basili. 2020. GAN-BERT: generative	 adversarial 250 
+learning 	for 	robust 	text 	classification 	with 	a 	bunch 251 
+of labeled	 examples.	In Proceedings of the 58th	 An- 252 
+nual Meeting	 of the	 Association	 for Computational 253 
+Linguistics (ACL),	pages 	2114–2119. 254 
+Jacob Devlin, Ming-Wei Chang, Kenton Lee, and 255 
+Kristina Toutanova. 2019. BERT: Pre-training of	 256 
+deep	 bidirectional transformers for language 257 
+under- standing.	In Proceedings of Conference of 258 
+the North American Chapter of the Association for 259 
+Computa- tional	 Linguistics (ACL),	pages 	4171– 260 
+4186. 261 
+Mohit Iyyer, John Wieting, Kevin Gimpel, and Luke 262 
+Zettlemoyer. 2018. Adversarial example 263 
+generation with syntactically	 controlled 264 
+paraphrase	 networks.	In Proceedings of Conference 265 
+of the North	 American	 266 
+Chapter of the Association for Computational Lin- 267 
+guistics: Human	 Language	 Technologies (NAACL- 268 
+HLT),	pages 	1875–1885. 269 
+Rie Johnson and	 Tong Zhang. 2017. Deep pyramid	 270 
+convolutional neural networks	 for	 text categoriza- 271 
+tion. In Proceedings of the 55th	 Annual Meeting of 272 
+the Association for Computational	 Linguistics (ACL),	 273 
+pages 562–570. 274 
+Armand	 Joulin, Edouard	 Grave, Piotr Bojanowski, 275 
+and Tomás	 Mikolov. 2017. Bag of tricks for 276 
+efficient text classification.	In Proceedings of the 277 
+15th	 Confer- ence	 of the	 European	 Chapter of the	 278 
+Association	 for Computational Linguistics (EACL),	 279 
+pages 427–431. 280 
+Divyansh Kaushik, Eduard H. Hovy, and Zachary 281 
+Chase Lipton. 2020. Learning the differ- ence	 that 282 
+makes A difference with counterfactually- 283 
+augmented data.	In 8th	 International Conference	 on	 284 
+Learning Representations (ICLR).	 285 
+286 
+Table 1 Comparisons on the diversity by different 
+approaches. 

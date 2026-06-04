@@ -1,0 +1,28 @@
+{
+  "eval_loss": 0.6292200088500977,
+  "eval_accuracy": 0.8764,
+  "eval_weighted_precision": 0.8701902586217121,
+  "eval_weighted_recall": 0.8764,
+  "eval_weighted_f1": 0.8719328887106526,
+  "eval_runtime": 148.6331,
+  "eval_samples_per_second": 201.839,
+  "eval_steps_per_second": 25.23,
+  "epoch": 1.0,
+  "test_loss": 0.7161010503768921,
+  "test_accuracy": 0.8650231124807396,
+  "test_weighted_precision": 0.8565663681899309,
+  "test_weighted_recall": 0.8650231124807396,
+  "test_weighted_f1": 0.8593001685545454,
+  "test_runtime": 577.9505,
+  "test_samples_per_second": 218.972,
+  "test_steps_per_second": 27.373,
+  "model_name": "xlm-roberta-base",
+  "train_rows": 248425,
+  "validation_rows": 30000,
+  "test_rows": 126555,
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ]
+}

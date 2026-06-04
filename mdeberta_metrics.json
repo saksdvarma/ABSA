@@ -1,0 +1,28 @@
+{
+  "eval_loss": 0.7949691414833069,
+  "eval_accuracy": 0.7009333333333333,
+  "eval_weighted_precision": 0.49130753777777775,
+  "eval_weighted_recall": 0.7009333333333333,
+  "eval_weighted_f1": 0.5776917039011262,
+  "eval_runtime": 6273.78,
+  "eval_samples_per_second": 4.782,
+  "eval_steps_per_second": 0.598,
+  "epoch": 2.0,
+  "test_loss": 0.7915189862251282,
+  "test_accuracy": 0.7104737070838766,
+  "test_weighted_precision": 0.504772888457506,
+  "test_weighted_recall": 0.7104737070838766,
+  "test_weighted_f1": 0.590214145200834,
+  "test_runtime": 869.6319,
+  "test_samples_per_second": 145.527,
+  "test_steps_per_second": 18.192,
+  "model_name": "microsoft/mdeberta-v3-base",
+  "train_rows": 248425,
+  "validation_rows": 30000,
+  "test_rows": 126555,
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ]
+}

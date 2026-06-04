@@ -1,0 +1,28 @@
+{
+  "eval_loss": 0.48910102248191833,
+  "eval_accuracy": 0.8228433445913955,
+  "eval_weighted_precision": 0.812966354636525,
+  "eval_weighted_recall": 0.8228433445913955,
+  "eval_weighted_f1": 0.8146534385941753,
+  "eval_runtime": 911.1722,
+  "eval_samples_per_second": 69.539,
+  "eval_steps_per_second": 1.088,
+  "epoch": 1.0,
+  "test_loss": 0.4899786114692688,
+  "test_accuracy": 0.8245031804353838,
+  "test_weighted_precision": 0.8153564662303475,
+  "test_weighted_recall": 0.8245031804353838,
+  "test_weighted_f1": 0.8162314291145091,
+  "test_runtime": 2512.4218,
+  "test_samples_per_second": 50.372,
+  "test_steps_per_second": 0.787,
+  "model_name": "distilbert-base-multilingual-cased",
+  "train_rows": 248425,
+  "validation_rows": 63362,
+  "test_rows": 126555,
+  "labels": [
+    "negative",
+    "neutral",
+    "positive"
+  ]
+}

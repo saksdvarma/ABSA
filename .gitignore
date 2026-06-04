@@ -1,0 +1,34 @@
+# Dependencies & Environment
+.venv/
+env/
+venv/
+lib/
+lib64/
+
+# Python Cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# Datasets
+data/
+*.csv
+
+# Model Checkpoints & Large Outputs
+*_output*/
+*_output_full*/
+*_output_full_gpu*/
+*_smoke_output*/
+
+# Large Logs & Checkpoint JSONLs
+*.jsonl
+*.log
+qwen_run.log
+
+# Reference Papers / Word Reports (already compiled in README/Report)
+*.pdf
+*.docx
+
+# Scratch Files
+scratch/
